@@ -1,0 +1,43 @@
+# {{ project_title }}
+
+{{ description }}
+
+## Commands
+
+- `pnpm install`, then `cp .env.example .env` and `docker compose up -d` for Postgres.
+- `pnpm db:migrate` applies migrations; `pnpm dev` runs the API (port 3000, fixed) and the web app (port 5173).
+- `pnpm check` runs format, lint, typecheck, architecture rules, token check, and unit and
+  integration tests. It must pass before every commit.
+- Tests use `TEST_DATABASE_URL`, never `DATABASE_URL`: they create that database if it is
+  missing and empty it, so its name must end in `_test`. `pnpm dev` keeps its data.
+- `pnpm test:e2e` runs the Playwright tests, with screenshot and accessibility checks.
+  Screenshots are compared only on Linux (CI and WSL); elsewhere that step is skipped.
+  It starts its own servers on ports 3000 and 5173, so stop `pnpm dev` first.
+- `pnpm storybook` shows the UI components and their states.
+
+## Layout
+
+The layers and their rules are in [docs/architecture.md](docs/architecture.md). In short:
+
+- `packages/contracts`: Zod schemas shared by API and web. Change a contract first.
+- `apps/api/src/features/<feature>/`: `*.routes.ts` (HTTP), `*.service.ts` (rules),
+  `*.repository.ts` (database), with tests beside them.
+- `apps/web/src/features/<feature>/`: pages, components and the feature's API client.
+- `packages/db`: Drizzle schema and migrations. `packages/ui`: design tokens and components.
+- Copy the `notes` feature's pattern for a new feature.
+
+## Rules
+
+- Never edit generated files: `pnpm-lock.yaml`, `packages/db/migrations/` (run
+  `pnpm db:generate` after changing `packages/db/src/schema.ts`), `packages/ui/src/tokens.css`
+  (edit `packages/ui/tokens/tokens.json`, then run `pnpm --filter @app/ui tokens:build`),
+  screenshot baselines in `e2e/*-snapshots/` (they come from CI: after a deliberate UI change,
+  commit the `*-actual.png` from the failing run's `playwright` artifact), and
+  `.copier-answers.yml`.
+- Style with the CSS variables from `tokens.css`; add a token rather than a literal value.
+- Every UI state (empty, loading, error, filled) has a story or an end-to-end check.
+- If `pnpm arch` fails, change the code, not the rule. A rule change is a decision: record it
+  in [docs/decisions.md](docs/decisions.md).
+- New features with open requirements or design start with a spec in `docs/specs/<feature>/`.
+- Template updates arrive with `copier update` on a clean working tree; review its conflicts
+  like a merge.

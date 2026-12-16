@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  render-and-check:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # The tests create and empty this database; nothing uses a development database here.
+      TEST_DATABASE_URL: postgres://app:app@127.0.0.1:5432/app_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # Copier reads the template's Git history.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: template/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: template/pnpm-lock.yaml
+      - run: uv tool install copier==9.17.1
+      # The browser must exist before the script's end-to-end step; its version follows
+      # the template's lockfile.
+      - run: pnpm --dir template install --frozen-lockfile
+      - run: pnpm --dir template exec playwright install --with-deps chromium
+      - run: scripts/test-render.sh "$RUNNER_TEMP/demo"
+      # Screenshot baselines come from this environment: on a failure, download the
+      # artifact and commit the new images under template/e2e/ if the change was deliberate.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright
+          path: |
+            ${{ runner.temp }}/demo/test-results/
+            ${{ runner.temp }}/demo/playwright-report/
