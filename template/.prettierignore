@@ -1,0 +1,9 @@
+# Generated files: their tools write them.
+pnpm-lock.yaml
+.copier-answers.yml
+packages/db/migrations/
+packages/ui/src/tokens.css
+e2e/**/*-snapshots/
+playwright-report/
+test-results/
+storybook-static/

@@ -1,0 +1,37 @@
+# {{ project_title }}
+
+{{ description }}
+
+## Start
+
+Requirements: Node.js 24, pnpm (the version in `package.json` installs itself), and Docker
+for Postgres.
+
+```sh
+pnpm install
+cp .env.example .env
+docker compose up -d
+pnpm db:migrate
+pnpm dev
+```
+
+The web app runs at http://127.0.0.1:5173, the API at http://127.0.0.1:3000, and its OpenAPI
+document at http://127.0.0.1:3000/api/openapi.json.
+
+## Checks
+
+```sh
+pnpm check       # format, lint, typecheck, architecture, tokens, unit and integration tests
+pnpm test:e2e    # Playwright: user flows, screenshots, accessibility
+```
+
+The first `pnpm test:e2e` needs a browser: `pnpm exec playwright install chromium`.
+
+## More
+
+- [AGENTS.md](AGENTS.md): commands and rules for people and coding agents.
+- [docs/architecture.md](docs/architecture.md): layers and the rules that enforce them.
+- [docs/decisions.md](docs/decisions.md): decisions and their reasons.
+
+Generated from the template-ts-fullstack Copier template; `copier update` brings in later
+template versions.

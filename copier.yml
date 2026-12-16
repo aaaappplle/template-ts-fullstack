@@ -1,0 +1,21 @@
+_min_copier_version: "9.17"
+_subdirectory: template
+_templates_suffix: .jinja
+_answers_file: .copier-answers.yml
+
+project_name:
+  type: str
+  help: Project name, lowercase letters, digits and hyphens (used in names and titles)
+  validator: >-
+    {% if not (project_name | regex_search('^[a-z][a-z0-9-]*$')) %}Use lowercase
+    letters, digits and hyphens, starting with a letter.{% endif %}
+
+project_title:
+  type: str
+  help: Human-readable title, shown in the browser tab and the README
+  default: "{{ project_name | replace('-', ' ') | title }}"
+
+description:
+  type: str
+  help: One sentence that says what the project is for
+  default: A TypeScript full-stack web application.

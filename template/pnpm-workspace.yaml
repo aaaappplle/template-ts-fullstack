@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Supply-chain protection: resolve only versions published at least a day ago (pnpm's
+# default, stated here so it is not lost). Do not add exclusions; wait or pin an older version.
+minimumReleaseAge: 1440
+
+# Packages whose install scripts may run. Everything else fails the install until reviewed.
+allowBuilds:
+  esbuild: true
