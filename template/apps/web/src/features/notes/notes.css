@@ -11,12 +11,17 @@
 
 .notes__form {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--space-3);
 }
 
 .notes__form .ui-field {
   flex: 1;
+}
+
+/* Line the button up with the input, below the field's label, also when an error shows. */
+.notes__form .ui-button {
+  margin-top: calc(var(--font-size-sm) * 1.5 + var(--space-1));
 }
 
 .notes__status {
