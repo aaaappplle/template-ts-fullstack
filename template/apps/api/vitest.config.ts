@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { defineProject } from "vitest/config";
 
-// Tests read DATABASE_URL from the environment, or from the root .env file.
+// Tests read TEST_DATABASE_URL from the environment, or from the root .env file.
 const envFile = new URL("../../.env", import.meta.url);
 if (existsSync(envFile)) {
   process.loadEnvFile(envFile);

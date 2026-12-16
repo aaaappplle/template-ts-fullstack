@@ -9,8 +9,8 @@ working pnpm workspace that Dependabot and the tools can read.
 
 - `scripts/test-render.sh` renders the working tree (uncommitted changes included) and runs the
   generated project's `pnpm check`, Storybook build and `pnpm test:e2e`, then checks that a
-  forbidden import fails `pnpm arch`. It needs `DATABASE_URL` pointing at an empty Postgres
-  database and Playwright's Chromium with its system libraries. CI runs it on every pull request.
+  forbidden import fails `pnpm arch`. It needs `TEST_DATABASE_URL` naming a Postgres
+  database whose name ends in `_test` and Playwright's Chromium with its system libraries. CI runs it on every pull request.
 - After changing a `package.json`, `tokens.json` or `schema.ts`, run
   `scripts/refresh-generated.sh` to regenerate `pnpm-lock.yaml`, `tokens.css` and the
   migrations with their own tools. Never edit those files by hand.

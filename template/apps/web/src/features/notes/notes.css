@@ -48,7 +48,15 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* A title of any length wraps inside the item instead of widening the list. */
+.notes__title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .notes__item time {
+  flex-shrink: 0;
   color: var(--color-muted);
   font-size: var(--font-size-sm);
+  white-space: nowrap;
 }

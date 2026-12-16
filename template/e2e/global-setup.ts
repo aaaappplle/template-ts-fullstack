@@ -1,15 +1,12 @@
-import { createDb, notes, runMigrations } from "@app/db";
+import { createTestDb, prepareTestDatabase, testDatabaseUrl } from "@app/db/testing";
 
-/** Migrates the database and empties it, so every run starts from the same state. */
+/** Prepares and empties the test database, so every run starts from the same state. */
 export default async function setup(): Promise<void> {
-  const url = process.env.DATABASE_URL;
-  if (!url) {
-    throw new Error("DATABASE_URL is not set. Copy .env.example to .env, or export it.");
-  }
-  const { db, close } = createDb(url);
+  const url = testDatabaseUrl();
+  await prepareTestDatabase(url);
+  const { reset, close } = createTestDb(url);
   try {
-    await runMigrations(db);
-    await db.delete(notes);
+    await reset();
   } finally {
     await close();
   }

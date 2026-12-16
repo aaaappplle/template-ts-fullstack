@@ -1,4 +1,4 @@
-import { NoteListSchema, NoteSchema } from "@app/contracts";
+import { ApiErrorSchema, NoteListSchema, NoteSchema } from "@app/contracts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createTestApp, type TestApp } from "../../test/test-app";
 
@@ -31,6 +31,17 @@ describe("notes routes", () => {
       payload: { body: "" },
     });
     expect(response.statusCode).toBe(400);
+  });
+
+  it("answers 400 in the error format when the JSON is malformed", async () => {
+    const response = await t.app.inject({
+      method: "POST",
+      url: "/api/notes",
+      headers: { "content-type": "application/json" },
+      payload: '{"title":',
+    });
+    expect(response.statusCode).toBe(400);
+    expect(ApiErrorSchema.safeParse(response.json()).success).toBe(true);
   });
 
   it("answers 400 with the rule's message when a domain rule fails", async () => {

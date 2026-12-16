@@ -52,5 +52,9 @@ Each decision, why it was made, what was rejected, and when to revisit it.
   libraries) and committed from the failing run's artifact.
 - Why: fonts and rendering differ between a local machine and CI, so a local baseline fails
   in CI.
+- Screenshots are compared only on Linux. Windows and macOS have no baseline and draw text
+  differently, so they skip the comparison and run the other end-to-end checks; CI still
+  compares on every pull request. WSL matched CI's baseline pixel for pixel.
 - Rejected: running end-to-end tests in Playwright's Docker image locally (needs Docker on
-  every machine).
+  every machine); a second baseline per operating system (needs a CI job per system and
+  doubles every visual update).

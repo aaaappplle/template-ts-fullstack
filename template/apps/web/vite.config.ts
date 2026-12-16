@@ -7,6 +7,7 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 5173,
     strictPort: true,
+    // The API's fixed address, from apps/api/src/server.ts.
     proxy: { "/api": "http://127.0.0.1:3000" },
   },
 });

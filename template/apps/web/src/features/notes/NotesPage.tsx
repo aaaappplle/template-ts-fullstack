@@ -8,6 +8,10 @@ import "./notes.css";
 type LoadState =
   { status: "loading" } | { status: "error"; message: string } | { status: "ready"; notes: Note[] };
 
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 export function NotesPage() {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [title, setTitle] = useState("");
@@ -15,24 +19,40 @@ export function NotesPage() {
   const [formError, setFormError] = useState<string>();
 
   useEffect(() => {
+    // Ignores a response that arrives after the page unmounted, or (in development, where
+    // React mounts twice) the first of two loads.
+    let active = true;
     listNotes().then(
-      (notes) => setState({ status: "ready", notes }),
-      (error: unknown) => setState({ status: "error", message: String(error) }),
+      (notes) => {
+        if (active) setState({ status: "ready", notes });
+      },
+      (error: unknown) => {
+        if (active) setState({ status: "error", message: errorMessage(error) });
+      },
     );
+    return () => {
+      active = false;
+    };
   }, []);
+
+  // The form works only on a loaded list, so a late load can never hide a saved note.
+  const ready = state.status === "ready";
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!ready || saving) return;
+    const submitted = title;
     setSaving(true);
     setFormError(undefined);
     try {
-      const note = await createNote({ title, body: "" });
-      setTitle("");
+      const note = await createNote({ title: submitted, body: "" });
+      // Keeps anything typed while the note was saving.
+      setTitle((current) => (current === submitted ? "" : current));
       setState((current) =>
         current.status === "ready" ? { status: "ready", notes: [note, ...current.notes] } : current,
       );
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : String(error));
+      setFormError(errorMessage(error));
     } finally {
       setSaving(false);
     }
@@ -50,9 +70,10 @@ export function NotesPage() {
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           error={formError}
+          disabled={!ready}
           required
         />
-        <Button type="submit" disabled={saving}>
+        <Button type="submit" disabled={!ready || saving}>
           {saving ? "Saving..." : "Add note"}
         </Button>
       </form>
@@ -70,7 +91,7 @@ export function NotesPage() {
         <ul className="notes__list">
           {state.notes.map((note) => (
             <li key={note.id} className="notes__item">
-              <span>{note.title}</span>
+              <span className="notes__title">{note.title}</span>
               <time dateTime={note.createdAt}>{formatNoteDate(note.createdAt)}</time>
             </li>
           ))}

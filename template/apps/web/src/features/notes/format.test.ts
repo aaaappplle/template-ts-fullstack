@@ -3,6 +3,7 @@ import { formatNoteDate } from "./format";
 
 describe("formatNoteDate", () => {
   it("shows day, short month and year", () => {
-    expect(formatNoteDate("2026-02-03T12:00:00.000Z")).toBe("3 Feb 2026");
+    // Noon local time, so the date is the same in every time zone.
+    expect(formatNoteDate(new Date(2026, 1, 3, 12).toISOString())).toBe("3 Feb 2026");
   });
 });

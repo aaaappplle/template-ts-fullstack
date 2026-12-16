@@ -3,7 +3,8 @@
 # of the generated project there.
 #
 # Usage: scripts/test-render.sh [DEST]
-# Needs: copier, pnpm, Node.js 24, and DATABASE_URL pointing at an empty Postgres database.
+# Needs: copier, pnpm, Node.js 24, and TEST_DATABASE_URL naming a Postgres database whose name
+# ends in _test (the tests create it if missing, and empty it).
 # The end-to-end step needs Playwright's Chromium and its system libraries
 # (`pnpm exec playwright install --with-deps chromium`).
 set -euo pipefail
@@ -11,8 +12,8 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 dest=${1:-$(mktemp -d)/demo}
 
-if [[ -z "${DATABASE_URL:-}" ]]; then
-  echo "DATABASE_URL is not set; point it at an empty Postgres database." >&2
+if [[ -z "${TEST_DATABASE_URL:-}" ]]; then
+  echo "TEST_DATABASE_URL is not set; see the template's .env.example." >&2
   exit 1
 fi
 

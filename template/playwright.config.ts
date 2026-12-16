@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
+import { testDatabaseUrl } from "@app/db/testing";
 import { defineConfig, devices } from "@playwright/test";
 
-// The servers and the test setup read DATABASE_URL from the environment, or from .env.
+// The test setup reads TEST_DATABASE_URL from the environment, or from .env.
 if (existsSync(".env")) {
   process.loadEnvFile(".env");
 }
@@ -20,19 +21,23 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   expect: {
-    toHaveScreenshot: { maxDiffPixelRatio: 0.01 },
+    // A small budget for anti-aliasing; a changed button alone is thousands of pixels.
+    toHaveScreenshot: { maxDiffPixels: 100 },
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // The tests start their own servers, with the API on the test database. They never reuse
+  // a running `pnpm dev`, whose API uses the development database: stop it first.
   webServer: [
     {
       command: "pnpm --filter @app/api start",
       url: "http://127.0.0.1:3000/api/health",
-      reuseExistingServer: !ci,
+      env: { DATABASE_URL: testDatabaseUrl() },
+      reuseExistingServer: false,
     },
     {
       command: "pnpm --filter @app/web dev",
       url: "http://127.0.0.1:5173",
-      reuseExistingServer: !ci,
+      reuseExistingServer: false,
     },
   ],
 });

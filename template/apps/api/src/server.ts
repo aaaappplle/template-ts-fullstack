@@ -13,4 +13,5 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
   });
 }
 
-await app.listen({ host: env.HOST, port: env.PORT });
+// Fixed: the web app's proxy (apps/web/vite.config.ts) and playwright.config.ts use it too.
+await app.listen({ host: "127.0.0.1", port: 3000 });

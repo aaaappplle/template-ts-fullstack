@@ -27,6 +27,10 @@ export async function buildApp({ db, logger = false }: AppOptions) {
     if (error.validation) {
       return reply.code(400).send({ message: error.message });
     }
+    // Fastify's own client errors, such as malformed JSON or an unsupported content type.
+    if (error.statusCode !== undefined && error.statusCode >= 400 && error.statusCode < 500) {
+      return reply.code(error.statusCode).send({ message: error.message });
+    }
     app.log.error(error);
     return reply.code(500).send({ message: "Internal server error" });
   });

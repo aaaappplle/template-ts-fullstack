@@ -26,7 +26,9 @@ Code is grouped by feature (vertical slices), not by technical layer. In the API
 
 Services depend on the repository's interface, so their tests use a fake repository
 (`notes.service.test.ts`), while route tests run against a real database
-(`notes.routes.test.ts`).
+(`notes.routes.test.ts`). Tests use their own database, `TEST_DATABASE_URL`, which
+`@app/db/testing` creates, migrates and empties; it refuses a database whose name does not end
+in `_test`.
 
 ## Enforced rules
 
